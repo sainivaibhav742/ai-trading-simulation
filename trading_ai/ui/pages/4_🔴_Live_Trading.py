@@ -73,9 +73,9 @@ st.sidebar.markdown("### Trading Settings")
 
 initial_capital = st.sidebar.number_input(
     "Initial Capital ($)",
-    min_value=1000,
-    value=INITIAL_CAPITAL,
-    step=10000
+    min_value=1000.0,
+    value=float(INITIAL_CAPITAL),
+    step=10000.0
 )
 
 position_size = st.sidebar.slider("Position Size (%)", 1, 100, 10) / 100
