@@ -1,0 +1,413 @@
+Good — Streamlit means you want **speed**, **simplicity**, and **personal-use practicality**, not a giant SaaS.
+So here’s a **proper plan**, structured, realistic, and engineered so you don’t end up with a messy prototype that collapses once you add live data or ML.
+
+I’ll give you:
+
+* full architecture
+* the exact modules you will build
+* folder structure
+* tech choices
+* phase-by-phase roadmap
+* backtester + ML + live data plan
+* Streamlit page layout
+* mistakes to avoid
+
+No fluff.
+
+---
+
+# ✅ **HIGH-LEVEL SYSTEM ARCHITECTURE (STREAMLIT VERSION)**
+
+You will build **three parts**, but tightly integrated:
+
+---
+
+## **1. Core Python Engine (Backend Logic)**
+
+This is your brain.
+
+Modules:
+
+* data ingestion
+* feature engineering
+* ML training
+* backtester
+* strategy scripts
+* broker/paper trading interface
+
+This runs independently of Streamlit.
+
+---
+
+## **2. Storage Layer**
+
+For personal use:
+
+* **Parquet/CSV files** for historical data (fast, easy)
+* **Pickle / Joblib** for ML models
+* **SQLite** (optional) if you want persistence for strategies and logs
+
+(You do NOT need PostgreSQL + TimescaleDB for personal usage unless you deal with millions of rows.)
+
+---
+
+## **3. Streamlit UI**
+
+Your front-end for:
+
+* running backtests
+* viewing charts
+* training ML models
+* loading strategies
+* monitoring live prices
+* checking signals
+
+Streamlit will call the Python engine directly.
+
+---
+
+# 📁 **FOLDER STRUCTURE (Clean & Maintainable)**
+
+```
+trading_ai/
+│
+├── data/
+│   ├── raw/              # historical raw data
+│   ├── processed/        # cleaned / feature data
+│   └── models/           # ML model files
+│
+├── core/
+│   ├── ingestion.py      # fetch historical data, clean, save parquet
+│   ├── features.py       # feature engineering
+│   ├── backtester.py     # vectorised backtest engine
+│   ├── ml_model.py       # training + prediction
+│   ├── strategy.py        # simple rule-based or ML strategy wrappers
+│   └── live.py           # live price API + paper trading
+│
+├── utils/
+│   ├── indicators.py     # TA functions (RSI, MACD, etc)
+│   ├── plotting.py       # Plotly/Mpl chart helpers
+│   └── config.py         # your settings (symbols, paths, api keys)
+│
+└── ui/
+    ├── Home.py
+    ├── Backtest.py
+    ├── ML_Training.py
+    ├── Live_Trading.py
+    ├── Data_Explorer.py
+    └── Settings.py
+```
+
+Then run Streamlit as a **multi-page app**:
+
+```
+streamlit run ui/Home.py
+```
+
+---
+
+# 🧠 **PROJECT ROADMAP (PHASE-BY-PHASE)**
+
+This is the important part. Do NOT jump around randomly.
+
+---
+
+# **PHASE 1 – Set Up Core System (3–5 days)**
+
+### Tasks:
+
+* Create folder structure
+* Add `config.py`
+* Set up virtual environment
+* Define symbol list
+* Choose data provider
+
+  * Free: Yahoo Finance
+  * Crypto: Binance via CCXT
+  * Stocks real-time: Alpaca
+
+### Deliverables:
+
+* Basic Streamlit homepage
+* Data folder exists
+* Config file with:
+
+  * BASE_DIR
+  * DATA_PATH
+  * selected symbols
+  * API keys (if any)
+
+---
+
+# **PHASE 2 – Data Ingestion Pipeline (4–7 days)**
+
+### Tasks:
+
+* Build `ingestion.py`
+* Functions:
+
+  * download historical data
+  * clean missing values
+  * add returns, timestamp index
+  * save as Parquet
+
+### Streamlit page:
+
+**Data Explorer**
+
+* Choose symbol
+* Show raw OHLCV
+* Cleaned data preview
+* Download button
+
+### Deliverables:
+
+* Clean local dataset ready for backtests
+* Automatic caching to avoid re-fetching data
+
+You’re setting the foundation. Bad data = useless AI.
+
+---
+
+# **PHASE 3 – Feature Engineering (5–10 days)**
+
+### In `features.py`:
+
+Implement:
+
+* RSI
+* MACD
+* Bollinger Bands
+* ATR
+* Stochastic
+* Rolling mean/volatility
+* Volume features
+* 3–10 custom features you choose
+
+### Outputs:
+
+* Feature DataFrame saved to `data/processed/`
+
+### Streamlit page:
+
+**Feature Viewer**
+
+* Show table
+* Plot feature vs price
+* Allow toggling features
+
+### Deliverables:
+
+* High-quality feature matrix
+* Ready for ML training
+
+---
+
+# **PHASE 4 – Backtesting Engine (10–14 days)**
+
+This is critical.
+
+### In `backtester.py` implement:
+
+* entry/exit logic
+* position sizing
+* slippage simulation
+* commission
+* equity curve generation
+* metrics:
+
+  * sharpe
+  * max drawdown
+  * win-rate
+  * CAGR
+
+Use **vectorized Pandas**, NOT for-loops.
+
+### Streamlit page:
+
+**Backtest Runner**
+
+* Select symbol
+* Select strategy
+* Select timeframe
+* Parameters
+* Run button
+* Plot:
+
+  * equity curve
+  * price + entries/exits
+  * drawdown
+
+### Deliverables:
+
+* Reliable backtesting engine
+* Produces clean charts and metrics
+
+---
+
+# **PHASE 5 – ML Model (10–20 days)**
+
+### In `ml_model.py`:
+
+Implement:
+
+* train/test split by time
+* LightGBM or XGBoost classifier
+* label creation (future returns > threshold)
+* cross-validation
+* hyperparameter tuning
+* model persistence
+
+### Streamlit page:
+
+**ML Training**
+
+* Select symbol
+* Select features
+* Choose model
+* Train
+* Show:
+
+  * accuracy
+  * ROC
+  * confusion matrix
+  * feature importance
+
+### Deliverables:
+
+* Working model saved to `data/models/`
+* Predict function to plug into strategies
+
+---
+
+# **PHASE 6 – ML-Based Strategy Integration (5–7 days)**
+
+### In `strategy.py`:
+
+* wrap ML predictions
+* define:
+
+  * ML buy signal
+  * ML sell signal
+  * probability thresholds
+  * risk filters
+
+### Streamlit page:
+
+**ML Strategy Backtest**
+
+* Run backtests using ML logic
+
+### Deliverables:
+
+* ML strategy working end-to-end
+* Performance metrics
+
+---
+
+# **PHASE 7 – Live Price + Paper Trading (8–12 days)**
+
+### In `live.py`:
+
+* price polling every 1–3 seconds
+* apply ML model
+* generate signals
+* simulate paper trading (store P&L)
+
+### Streamlit page:
+
+**Live Trading**
+
+* live price chart
+* current ML signal
+* active position
+* P&L
+* logs
+
+### Deliverables:
+
+* Real-time signal dashboard
+* Simple paper trading loop
+
+---
+
+# **PHASE 8 – Polishing + Automation (ongoing)**
+
+* auto-refresh Streamlit pages
+* daily data update
+* model retraining schedule
+* save logs
+* export reports
+
+---
+
+# 💥 STREAMLIT UI LAYOUT (Final Look)
+
+**Home**
+
+* Overview / About
+* Quick stats
+
+**Data Explorer**
+
+* Download data
+* Preview
+* Plot OHLC
+
+**Feature Viewer**
+
+* Plot features
+
+**Backtest**
+
+* Rule-based strategies
+* Chart + metrics
+
+**ML Training**
+
+* Train model
+* Show metrics
+
+**ML Strategy Backtest**
+
+* Run ML-based backtest
+
+**Live Trading**
+
+* real-time price
+* signals
+* paper trading
+
+**Settings**
+
+* Paths
+* API keys
+* Symbol list
+
+---
+
+# ❌ Common Mistakes (Don’t do this)
+
+* Don’t try to combine backtesting + live trading in one script
+* Don’t store data in CSV for everything (use Parquet for speed)
+* Don’t train ML on unclean features
+* Don’t use random train-test split
+* Don’t trust Streamlit sessions for state (store important stuff in files)
+* Don’t overfit ML model — keep it simple
+
+---
+
+# 🎯 FINAL CHECK:
+
+If this plan works for you, I’ll start building:
+
+* your framework code
+* folder skeleton
+* placeholders for each module
+* Streamlit starter pages
+* recommended libraries
+
+Just say:
+
+**“Generate the base project skeleton”**
+and I’ll output ready-to-paste code + structure.
