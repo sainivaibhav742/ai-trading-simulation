@@ -242,13 +242,55 @@ class CombinedStrategy(Strategy):
         return signals
 
 
+class MLStrategy(Strategy):
+    """Machine Learning Based Strategy"""
+    
+    def __init__(self, ml_model, confidence_threshold: float = 0.6):
+        """
+        Initialize ML strategy
+        
+        Args:
+            ml_model: Trained MLModel instance
+            confidence_threshold: Minimum prediction confidence
+        """
+        params = {
+            'confidence_threshold': confidence_threshold
+        }
+        super().__init__("ML Strategy", params)
+        self.ml_model = ml_model
+        self.confidence_threshold = confidence_threshold
+    
+    def generate_signals(self, df: pd.DataFrame) -> pd.Series:
+        """Generate signals based on ML model predictions"""
+        from trading_ai.core.features import create_feature_matrix
+        
+        # Get model features
+        feature_cols = self.ml_model.feature_names
+        
+        # Make predictions
+        predictions = self.ml_model.predict(df[feature_cols])
+        probabilities = self.ml_model.predict_proba(df[feature_cols])
+        
+        # Get max probability for confidence
+        max_proba = probabilities.max(axis=1)
+        
+        # Generate signals
+        signals = pd.Series(predictions, index=df.index)
+        
+        # Filter by confidence threshold
+        signals[max_proba < self.confidence_threshold] = 0
+        
+        return signals
+
+
 # Strategy registry
 AVAILABLE_STRATEGIES = {
     'SMA Crossover': SMAStrategy,
     'RSI Mean Reversion': RSIStrategy,
     'Bollinger Band Bounce': BollingerBandStrategy,
     'MACD Momentum': MACDStrategy,
-    'Combined SMA+RSI': CombinedStrategy
+    'Combined SMA+RSI': CombinedStrategy,
+    'ML Strategy': MLStrategy
 }
 
 
