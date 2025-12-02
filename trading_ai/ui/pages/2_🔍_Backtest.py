@@ -22,6 +22,11 @@ logger = get_logger(__name__)
 
 st.set_page_config(page_title="Backtest", page_icon="🔍", layout="wide")
 
+# Apply white theme
+sys.path.append(str(Path(__file__).parent.parent))
+from theme import apply_theme
+apply_theme()
+
 st.title("🔍 Strategy Backtesting")
 st.markdown("### Test trading strategies on historical data")
 st.markdown("---")

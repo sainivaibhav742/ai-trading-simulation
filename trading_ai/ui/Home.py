@@ -24,6 +24,10 @@ st.set_page_config(
     initial_sidebar_state="expanded"
 )
 
+# Apply white theme
+from trading_ai.ui.theme import apply_theme
+apply_theme()
+
 # Custom CSS
 st.markdown("""
     <style>

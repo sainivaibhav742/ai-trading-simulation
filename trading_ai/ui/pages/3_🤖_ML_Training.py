@@ -20,6 +20,11 @@ logger = get_logger(__name__)
 
 st.set_page_config(page_title="ML Training", page_icon="🤖", layout="wide")
 
+# Apply white theme
+sys.path.append(str(Path(__file__).parent.parent))
+from theme import apply_theme
+apply_theme()
+
 st.title("🤖 Machine Learning Training")
 st.markdown("### Train ML models for price prediction")
 st.markdown("---")

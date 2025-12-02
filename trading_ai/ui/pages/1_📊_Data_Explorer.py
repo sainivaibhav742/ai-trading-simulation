@@ -27,6 +27,11 @@ st.set_page_config(
     layout="wide"
 )
 
+# Apply white theme
+sys.path.append(str(Path(__file__).parent.parent))
+from theme import apply_theme
+apply_theme()
+
 st.title("📊 Data Explorer")
 st.markdown("### Download and explore historical market data")
 

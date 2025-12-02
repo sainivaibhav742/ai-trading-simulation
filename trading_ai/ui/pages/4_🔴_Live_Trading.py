@@ -19,6 +19,11 @@ logger = get_logger(__name__)
 
 st.set_page_config(page_title="Live Trading", page_icon="🔴", layout="wide")
 
+# Apply white theme
+sys.path.append(str(Path(__file__).parent.parent))
+from theme import apply_theme
+apply_theme()
+
 st.title("🔴 Live Trading Dashboard")
 st.markdown("### Real-time monitoring and paper trading")
 st.markdown("---")
