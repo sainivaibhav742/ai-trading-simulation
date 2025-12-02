@@ -11,8 +11,19 @@ def main():
     print("🤖 AI Trading System - Starting...")
     print("=" * 60)
     
+    # Ensure we're using the venv Python
+    base_dir = Path(__file__).parent
+    venv_python = base_dir / "venv" / "Scripts" / "python.exe"
+    
+    if venv_python.exists():
+        python_exe = str(venv_python)
+        print(f"\n✅ Using virtual environment: {venv_python}")
+    else:
+        python_exe = sys.executable
+        print(f"\n⚠️ Virtual environment not found, using: {sys.executable}")
+    
     # Get the UI directory
-    ui_path = Path(__file__).parent / "trading_ai" / "ui" / "Home.py"
+    ui_path = base_dir / "trading_ai" / "ui" / "Home.py"
     
     if not ui_path.exists():
         print(f"❌ Error: Home.py not found at {ui_path}")
@@ -26,7 +37,7 @@ def main():
     # Launch Streamlit
     try:
         subprocess.run([
-            sys.executable, "-m", "streamlit", "run",
+            python_exe, "-m", "streamlit", "run",
             str(ui_path),
             "--server.headless=true"
         ])
